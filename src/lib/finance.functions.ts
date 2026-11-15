@@ -19,7 +19,12 @@ const budget=z.object({id:z.string().uuid().optional(),category:z.string().min(1
 const goal=z.object({id:z.string().uuid().optional(),name:z.string().trim().min(1),target:z.number().positive(),saved:z.number().nonnegative(),deadline:z.string().nullable()});
 const mutation=z.discriminatedUnion('table',[z.object({table:z.literal('transactions'),value:transaction}),z.object({table:z.literal('budgets'),value:budget}),z.object({table:z.literal('goals'),value:goal})]);
 export const saveFinance = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((data: z.input<typeof mutation>)=>mutation.parse(data)).handler(async ({data,context})=> {
-  const result=await context.supabase.from(data.table).upsert({...data.value,user_id:context.userId});
+  const id = data.value.id ? {id:data.value.id} : {};
+  const result=data.table==='transactions'
+    ? await context.supabase.from('transactions').upsert({...id,description:data.value.description,amount:data.value.amount,date:data.value.date,category:data.value.category,type:data.value.type,user_id:context.userId})
+    : data.table==='budgets'
+      ? await context.supabase.from('budgets').upsert({...id,category:data.value.category,amount:data.value.amount,user_id:context.userId})
+      : await context.supabase.from('goals').upsert({...id,name:data.value.name,target:data.value.target,saved:data.value.saved,deadline:data.value.deadline,user_id:context.userId});
   if(result.error) throw new Error('Não foi possível salvar. Verifique os valores e tente novamente.');
   return {success:true};
 });
