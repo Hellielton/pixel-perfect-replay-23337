@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep public demo data in a root React context, separate from authenticated finance queries, so visitors can experiment without accessing or changing account data.
+- Read and mutate account finances through authenticated server functions and owner-scoped RLS; loaders use shared Query options under the managed protected layout.
+- Keep financial calculations in the shared finance module and test monthly totals and spending-limit thresholds independently of presentation.

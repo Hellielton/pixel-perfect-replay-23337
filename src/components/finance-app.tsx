@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate, useRouter } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { Wallet, LayoutDashboard, ArrowLeftRight, ChartNoAxesCombined, Target, Plus, ArrowUpRight, ArrowDownLeft, ChevronRight, CalendarDays, Bell, FlaskConical, Info, ShieldCheck, LogOut, Search, Pencil, Trash2, Utensils, House, Car, ShoppingBag, Heart, GraduationCap, Film, BriefcaseBusiness, MoreHorizontal, PiggyBank, TrendingUp, Download, Check, ArrowRight } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useAuth } from '@/hooks/auth-context';
+import { useDemo } from '@/hooks/demo-context';
 import { supabase } from '@/integrations/supabase/client';
 import { saveFinance, deleteFinance } from '@/lib/finance.functions';
 import { demoData, money, categories, monthlySummary, budgetStatus, type FinanceData, type Transaction, type Budget, type Goal } from '@/lib/finance';
@@ -18,8 +19,7 @@ export const pageHead=(title:string,description:string)=>({meta:[{title:`${title
 const iconFor=(category:string)=>({Alimentação:Utensils,Moradia:House,Transporte:Car,Lazer:Film,Saúde:Heart,Educação:GraduationCap,Compras:ShoppingBag,Salário:BriefcaseBusiness,Freelance:BriefcaseBusiness}[category]||Wallet);
 const nav=[{view:'dashboard',label:'Visão geral',icon:LayoutDashboard,demo:'/',real:'/dashboard'},{view:'transactions',label:'Lançamentos',icon:ArrowLeftRight,demo:'/demo/lancamentos',real:'/lancamentos'},{view:'planning',label:'Planejamento',icon:Target,demo:'/demo/planejamento',real:'/planejamento'},{view:'reports',label:'Relatórios',icon:ChartNoAxesCombined,demo:'/demo/relatorios',real:'/relatorios'}] as const;
 export function FinanceApp({view='dashboard',initialData,demo=true}:{view?:View;initialData?:FinanceData;demo?:boolean}){
- const router=useRouter();
- const context=router.options.context as {demo:FinanceData;setDemo:(data:FinanceData)=>void};
+ const context=useDemo();
  const data=demo?context.demo:initialData;
  const [month,setMonth]=useState('2026-11');
  const [search,setSearch]=useState('');const [filter,setFilter]=useState('all');const [category,setCategory]=useState('all');
