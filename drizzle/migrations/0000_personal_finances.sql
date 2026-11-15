@@ -1,0 +1,16 @@
+CREATE TABLE public.transactions (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL DEFAULT auth.uid(), description text NOT NULL CHECK (length(description)>0), amount numeric(14,2) NOT NULL CHECK (amount>0), date date NOT NULL, category text NOT NULL, type text NOT NULL CHECK (type IN ('income','expense')), created_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.transactions TO authenticated;
+GRANT ALL ON public.transactions TO service_role;
+ALTER TABLE public.transactions ENABLE ROW LEVEL SECURITY;
+CREATE POLICY own_transactions ON public.transactions FOR ALL TO authenticated USING (auth.uid()=user_id) WITH CHECK (auth.uid()=user_id);
+CREATE INDEX transactions_owner_date ON public.transactions(user_id,date);
+CREATE TABLE public.budgets (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL DEFAULT auth.uid(), category text NOT NULL, amount numeric(14,2) NOT NULL CHECK (amount>0), UNIQUE(user_id,category));
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.budgets TO authenticated;
+GRANT ALL ON public.budgets TO service_role;
+ALTER TABLE public.budgets ENABLE ROW LEVEL SECURITY;
+CREATE POLICY own_budgets ON public.budgets FOR ALL TO authenticated USING (auth.uid()=user_id) WITH CHECK (auth.uid()=user_id);
+CREATE TABLE public.goals (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL DEFAULT auth.uid(), name text NOT NULL CHECK(length(name)>0), target numeric(14,2) NOT NULL CHECK(target>0), saved numeric(14,2) NOT NULL DEFAULT 0 CHECK(saved>=0), deadline date);
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.goals TO authenticated;
+GRANT ALL ON public.goals TO service_role;
+ALTER TABLE public.goals ENABLE ROW LEVEL SECURITY;
+CREATE POLICY own_goals ON public.goals FOR ALL TO authenticated USING (auth.uid()=user_id) WITH CHECK (auth.uid()=user_id);
