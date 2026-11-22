@@ -1,5 +1,5 @@
 # MeuBolso
-- [ ] Painel e demonstração pública interativa.
-- [ ] Cadastro, acesso e recuperação de senha.
-- [ ] Lançamentos, limites e metas persistidos com acesso privado.
-- [ ] Verificar fluxos e apresentação no computador e celular.
+- [x] Painel e demonstração pública interativa.
+- [x] Cadastro, acesso e recuperação de senha.
+- [x] Lançamentos, limites e metas persistidos com acesso privado.
+- [x] Verificar fluxos e apresentação no computador e celular.
