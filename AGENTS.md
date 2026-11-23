@@ -33,3 +33,5 @@ use the editor.
 - Keep public demo data in a root React context, separate from authenticated finance queries, so visitors can experiment without accessing or changing account data.
 - Read and mutate account finances through authenticated server functions and owner-scoped RLS; loaders use shared Query options under the managed protected layout.
 - Keep financial calculations in the shared finance module and test monthly totals and spending-limit thresholds independently of presentation.
+- Keep the selected finance period in a root provider so navigation never resets the month; initialize it to the current local month after hydration.
+- Derive planning, bell, and post-save budget alerts from shared monthly budget calculations; authenticated post-save alerts must use the refreshed finance query, not stale form state.

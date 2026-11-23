@@ -13,6 +13,7 @@ import type { User } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { AuthContext } from '@/hooks/auth-context';
 import { DemoContext } from '@/hooks/demo-context';
+import { FinancePeriodProvider } from '@/hooks/finance-period';
 import { demoData } from '@/lib/finance';
 import { Toaster } from '@/components/ui/sonner';
 import { Button } from '@/components/ui/button';
@@ -144,7 +145,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthContext.Provider value={{user,ready}}><DemoContext.Provider value={{demo,setDemo}}><Outlet /><Toaster /></DemoContext.Provider></AuthContext.Provider>
+      <AuthContext.Provider value={{user,ready}}><DemoContext.Provider value={{demo,setDemo}}><FinancePeriodProvider><Outlet /><Toaster /></FinancePeriodProvider></DemoContext.Provider></AuthContext.Provider>
     </QueryClientProvider>
   );
 }

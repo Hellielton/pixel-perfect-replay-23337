@@ -11,6 +11,17 @@ export function monthlySummary(rows: Transaction[], month: string) {
   return { income, expense, balance: income-expense, current };
 }
 export function budgetStatus(spent: number, limit: number) { return spent >= limit ? 'reached' : spent >= limit * .8 ? 'warning' : 'healthy'; }
+export function budgetUsage(data: FinanceData, month: string) {
+  const expenses = monthlySummary(data.transactions, month).current.filter(row => row.type === 'expense');
+  return data.budgets.map(budget => {
+    const spent = expenses.filter(row => row.category === budget.category).reduce((sum, row) => sum + row.amount, 0);
+    return { ...budget, spent, percent: spent / budget.amount * 100, status: budgetStatus(spent, budget.amount) };
+  });
+}
+export function expenseBudgetAlerts(data: FinanceData, expense: Pick<Transaction, 'type' | 'date' | 'category'>, month: string) {
+  if (expense.type !== 'expense' || !expense.date.startsWith(month)) return [];
+  return budgetUsage(data, month).filter(budget => budget.category === expense.category && budget.status !== 'healthy');
+}
 export function demoData(): FinanceData {
   return { transactions: [
     {id:'1',description:'Salário',amount:5200,date:'2026-11-05',category:'Salário',type:'income'},

@@ -1,9 +1,43 @@
 import { describe,it,expect } from 'vitest';
-import { monthlySummary,budgetStatus } from '@/lib/finance';
+import { monthlySummary,budgetStatus,budgetUsage,expenseBudgetAlerts,type FinanceData } from '@/lib/finance';
 describe('Finanças pessoais',()=>{
  it('calcula receitas, despesas e saldo somente do mês escolhido',()=>{
   const rows=[{id:'1',description:'Salário',amount:5000,date:'2026-11-05',category:'Salário',type:'income'},{id:'2',description:'Aluguel',amount:1500,date:'2026-11-06',category:'Moradia',type:'expense'},{id:'3',description:'Outro mês',amount:300,date:'2026-10-06',category:'Outros',type:'expense'}];
   expect(monthlySummary(rows,'2026-11')).toMatchObject({income:5000,expense:1500,balance:3500});
  });
  it('alerta quando o limite é atingido ou ultrapassado',()=>{expect(budgetStatus(800,800)).toBe('reached');expect(budgetStatus(801,800)).toBe('reached');expect(budgetStatus(100,800)).toBe('healthy');});
+ it.each([
+  [79.99, 'healthy'],
+  [80, 'warning'],
+  [99.99, 'warning'],
+  [100, 'reached'],
+  [120, 'reached'],
+ ] as const)('classifica R$ %s para limite de R$ 100 como %s', (spent, status) => {
+  expect(budgetStatus(spent, 100)).toBe(status);
+ });
+ const expense = {id:'food',description:'Almoço',amount:80,date:'2026-12-01',category:'Alimentação',type:'expense'};
+ const data: FinanceData = {
+  transactions: [expense,
+   {...expense,id:'other-category',category:'Transporte',amount:120},
+   {...expense,id:'other-month',date:'2026-11-01',amount:120},
+   {...expense,id:'income',type:'income',amount:500}],
+  budgets:[{id:'food-budget',category:'Alimentação',amount:100},{id:'transport-budget',category:'Transporte',amount:100}],goals:[],
+ };
+ it('calcula 80% usando somente despesas da categoria e do mês selecionados',()=>{
+  expect(budgetUsage(data,'2026-12').find(row=>row.category==='Alimentação')).toMatchObject({spent:80,amount:100,percent:80,status:'warning'});
+ });
+ it('notifica somente o limite da categoria da despesa salva',()=>{
+  expect(expenseBudgetAlerts(data,expense,'2026-12')).toHaveLength(1);
+  expect(expenseBudgetAlerts(data,expense,'2026-12')[0]).toMatchObject({category:'Alimentação',spent:80,amount:100,status:'warning'});
+ });
+ it('não notifica despesas de outro mês',()=>{
+  expect(expenseBudgetAlerts(data,{...expense,date:'2026-11-01'},'2026-12')).toEqual([]);
+ });
+ it('não notifica receitas',()=>{
+  expect(expenseBudgetAlerts(data,{...expense,type:'income'},'2026-12')).toEqual([]);
+ });
+ it('recalcula o limite após editar uma despesa sem somar a versão anterior',()=>{
+  const updated = {...data,transactions:data.transactions.map(row=>row.id===expense.id?{...row,amount:100}:row)};
+  expect(expenseBudgetAlerts(updated,expense,'2026-12')[0]).toMatchObject({spent:100,status:'reached'});
+ });
 });
