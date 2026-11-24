@@ -1,5 +1,5 @@
 import { describe,it,expect } from 'vitest';
-import { monthlySummary,budgetStatus,budgetUsage,expenseBudgetAlerts,type FinanceData } from '@/lib/finance';
+import { monthlySummary,budgetStatus,budgetUsage,expenseBudgetAlerts,spendingBalanceAlert,type FinanceData } from '@/lib/finance';
 describe('Finanças pessoais',()=>{
  it('calcula receitas, despesas e saldo somente do mês escolhido',()=>{
   const rows=[{id:'1',description:'Salário',amount:5000,date:'2026-11-05',category:'Salário',type:'income'},{id:'2',description:'Aluguel',amount:1500,date:'2026-11-06',category:'Moradia',type:'expense'},{id:'3',description:'Outro mês',amount:300,date:'2026-10-06',category:'Outros',type:'expense'}];
@@ -36,8 +36,35 @@ describe('Finanças pessoais',()=>{
  it('não notifica receitas',()=>{
   expect(expenseBudgetAlerts(data,{...expense,type:'income'},'2026-12')).toEqual([]);
  });
- it('recalcula o limite após editar uma despesa sem somar a versão anterior',()=>{
-  const updated = {...data,transactions:data.transactions.map(row=>row.id===expense.id?{...row,amount:100}:row)};
-  expect(expenseBudgetAlerts(updated,expense,'2026-12')[0]).toMatchObject({spent:100,status:'reached'});
+  it('recalcula o limite após editar uma despesa sem somar a versão anterior',()=>{
+   const updated = {...data,transactions:data.transactions.map(row=>row.id===expense.id?{...row,amount:100}:row)};
+   expect(expenseBudgetAlerts(updated,expense,'2026-12')[0]).toMatchObject({spent:100,status:'reached'});
+  });
  });
-});
+ describe('Aviso de gastos próximos ao saldo atual',()=>{
+  const base: FinanceData = {
+   transactions: [
+    {id:'income',description:'Salário',amount:2000,date:'2026-10-05',category:'Salário',type:'income'},
+   ],
+   budgets: [], goals: [],
+  };
+  const monthExpense = (amount: number) => ({id:'expense',description:'Gastos',amount,date:'2026-11-10',category:'Outros',type:'expense'});
+  it.each([
+   [800, null],
+   [900, 'warning'],
+   [999, 'warning'],
+   [1000, 'reached'],
+   [1500, 'reached'],
+  ] as const)('classifica R$ %s de despesas com receita acumulada de R$ 2.000 como %s', (amount, status) => {
+   const alert = spendingBalanceAlert({...base,transactions:[...base.transactions,monthExpense(amount)]},'2026-11');
+   if (status === null) expect(alert).toBeNull();
+   else expect(alert).toMatchObject({balance:2000-amount,expense:amount,status});
+  });
+  it('ignora despesas de outro mês no cálculo do aviso',()=>{
+   const alert = spendingBalanceAlert({...base,transactions:[...base.transactions,{...monthExpense(900),date:'2026-10-10'}]},'2026-11');
+   expect(alert).toBeNull();
+  });
+  it('não avisa quando o saldo acumulado é zero ou negativo',()=>{
+   expect(spendingBalanceAlert({transactions:[monthExpense(500)],budgets:[],goals:[]},'2026-11')).toBeNull();
+  });
+ });

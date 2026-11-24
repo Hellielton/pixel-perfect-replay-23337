@@ -22,6 +22,12 @@ export function expenseBudgetAlerts(data: FinanceData, expense: Pick<Transaction
   if (expense.type !== 'expense' || !expense.date.startsWith(month)) return [];
   return budgetUsage(data, month).filter(budget => budget.category === expense.category && budget.status !== 'healthy');
 }
+export function spendingBalanceAlert(data: FinanceData, month: string) {
+  const balance = data.transactions.reduce((sum, row) => sum + (row.type === 'income' ? row.amount : -row.amount), 0);
+  const expense = monthlySummary(data.transactions, month).expense;
+  if (balance <= 0 || expense < balance * .8) return null;
+  return { balance, expense, percent: expense / balance * 100, status: expense >= balance ? 'reached' as const : 'warning' as const };
+}
 export function demoData(): FinanceData {
   return { transactions: [
     {id:'1',description:'Salário',amount:5200,date:'2026-11-05',category:'Salário',type:'income'},
