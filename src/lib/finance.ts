@@ -28,6 +28,9 @@ export function spendingBalanceAlert(data: FinanceData, month: string) {
   if (balance <= 0 || expense < balance * .8) return null;
   return { balance, expense, percent: expense / balance * 100, status: expense >= balance ? 'reached' as const : 'warning' as const };
 }
+export function clearAllTransactions(data: FinanceData): FinanceData {
+  return { ...data, transactions: [] };
+}
 export function demoData(): FinanceData {
   return { transactions: [
     {id:'1',description:'Salário',amount:5200,date:'2026-11-05',category:'Salário',type:'income'},

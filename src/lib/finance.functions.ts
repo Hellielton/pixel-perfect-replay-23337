@@ -33,3 +33,8 @@ export const deleteFinance = createServerFn({method:'POST'}).middleware([require
   if(error) throw new Error('Não foi possível excluir.');
   return {success:true};
 });
+export const clearTransactions = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async ({context})=>{
+  const {error}=await context.supabase.from('transactions').delete().eq('user_id',context.userId);
+  if(error) throw new Error('Não foi possível limpar os lançamentos.');
+  return {success:true};
+});

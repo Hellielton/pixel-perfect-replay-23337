@@ -78,7 +78,7 @@
 .page-heading{display:flex;justify-content:space-between;gap:15px;align-items:center;margin-bottom:25px;}
 .page-heading h1{font-size:26px;font-weight:650;line-height:1.4;}
 .page-heading p{color:var(--muted-foreground);font-size:12px;margin-top:5px;}
-.heading-actions{display:flex;align-items:center;gap:10px;}
+.heading-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
 .month-picker{display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--border);border-radius:6px;padding:0 9px;height:37px;}
 .month-picker svg{width:15px;color:var(--muted-foreground);}
 .month-picker select{border:0;background:none;color:var(--foreground);outline:none;font-size:11px;max-width:130px;}
